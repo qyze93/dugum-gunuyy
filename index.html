@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Doğum Günü Sürprizi 🎉</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #a1c4fd 100%);
+      padding: 16px;
+      overflow-x: hidden;
+      transition: background 0.25s ease;
+      position: relative;
+    }
+
+    @keyframes dangerFlash {
+      0%, 100% { background: #140000; }
+      50% { background: #b30000; }
+    }
+
+    body.danger-mode {
+      animation: dangerFlash 0.55s infinite;
+    }
+
+    @keyframes partyBg {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    body.party-mode {
+      background: linear-gradient(-45deg, #ff595e, #ffca3a, #8ac926, #1982c4, #6a4c93, #ff70a6);
+      background-size: 400% 400%;
+      animation: partyBg 5s ease infinite;
+    }
+
+    .deco-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+      display: none;
+    }
+
+    body.party-mode .deco-layer {
+      display: block;
+    }
+
+    .deco-item {
+      position: absolute;
+      animation: floatDeco linear infinite;
+      opacity: 0.92;
+    }
+
+    @keyframes floatDeco {
+      0% {
+        transform: translateY(105vh) rotate(0deg) scale(0.9);
+      }
+      50% {
+        transform: translateY(50vh) rotate(180deg) scale(1.1);
+      }
+      100% {
+        transform: translateY(-12vh) rotate(360deg) scale(0.95);
+      }
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.96);
+      width: 100%;
+      max-width: 520px;
+      border-radius: 24px;
+      padding: 26px 20px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+      position: relative;
+      z-index: 10;
+    }
+
+    body.danger-mode .card {
+      background: rgba(25, 10, 10, 0.95);
+      color: #ffffff;
+      border: 2px solid #ff3b3b;
+    }
+
+    body.party-mode .card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 3px solid #ffca3a;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    h1, h2 {
+      line-height: 1.35;
+      margin-bottom: 18px;
+      word-break: break-word;
+    }
+
+    .msg-box {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.45;
+      margin-bottom: 20px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    body.danger-mode .msg-box {
+      background: rgba(255, 59, 59, 0.18);
+      color: #ffdede;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 14px 22px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      box-shadow: 0 6px 16px rgba(102, 126, 234, 0.35);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+      margin: 6px;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-warn {
+      background: linear-gradient(135deg, #ff512f 0%, #dd2476 100%);
+      box-shadow: 0 6px 16px rgba(221, 36, 118, 0.35);
+    }
+
+    .btn-soft {
+      background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+      box-shadow: 0 6px 16px rgba(255, 117, 140, 0.35);
+    }
+
+    .btn-green {
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      color: #0b2419;
+      box-shadow: 0 6px 16px rgba(56, 239, 125, 0.35);
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .color-btn {
+      padding: 18px 10px;
+      border-radius: 14px;
+      border: 3px solid rgba(0, 0, 0, 0.12);
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .color-btn:active {
+      transform: scale(0.95);
+    }
+
+    .options-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .green-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 16px auto;
+      max-width: 360px;
+    }
+
+    .green-box {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .green-box:active {
+      transform: scale(0.92);
+    }
+
+    .maze-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 12px 0;
+    }
+
+    canvas#mazeCanvas {
+      border-radius: 16px;
+      border: 3px solid #222;
+      background: #fff;
+      touch-action: none;
+      max-width: 100%;
+    }
+
+    .virus-arena {
+      position: relative;
+      width: 100%;
+      height: 310px;
+      border-radius: 18px;
+      border: 2px dashed #ff4d4d;
+      background: rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      margin-top: 12px;
+      touch-action: none;
+    }
+
+    #virusBtn {
+      position: absolute;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      background: radial-gradient(circle at 30% 30%, #ff6b6b, #b30000);
+      color: #fff;
+      font-size: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(255, 60, 60, 0.9);
+      transition: left 0.22s ease-out, top 0.22s ease-out, transform 0.1s ease;
+    }
+
+    #virusBtn:active {
+      transform: scale(0.92);
+    }
+
+    .cake-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin: 14px 0;
+    }
+
+    .cake-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 26px 22px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #fff5f8 0%, #ffe3ec 100%);
+      border: 2px solid #ffb3c6;
+      box-shadow: 0 10px 24px rgba(255, 105, 135, 0.22);
+    }
+
+    .cake-emoji {
+      font-size: 5.2rem;
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+
+    .eat-btn {
+      background: linear-gradient(135deg, #ff5e62 0%, #ff9966 100%);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 26px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(255, 94, 98, 0.4);
+      transition: transform 0.12s ease;
+    }
+
+    .eat-btn:active {
+      transform: scale(0.94);
+    }
+
+    .feedback {
+      min-height: 28px;
+      font-weight: 700;
+      margin-top: 10px;
+      color: #b5179e;
+    }
+
+    body.danger-mode .feedback {
+      color: #ff9999;
+    }
+  </style>
+</head>
+<body>
+  <div class="deco-layer" id="decoLayer"></div>
+
+  <!-- 1. İLK EKRAN -->
+  <div class="card" id="screen-welcome">
+    <h1>HOŞGELDİN ARKADASİM SİMDİ EĞLENME VAKTİ AŞAĞIDAKİ BUTONA BAS</h1>
+    <button class="btn" onclick="showScreen('screen-gift-prompt')">BAS</button>
+  </div>
+
+  <!-- 2. HEDİYE BUTONU EKRANI -->
+  <div class="card hidden" id="screen-gift-prompt">
+    <h1>EVEEET ŞİMDİ DOĞUM GUNU HEDİYEN İÇİN TEKRAR BAS</h1>
+    <button class="btn btn-warn" onclick="showScreen('screen-hacked')">TEKRAR BAS</button>
+  </div>
+
+  <!-- 3. KÖTÜ YAZILIM UYARISI -->
+  <div class="card hidden" id="screen-hacked">
+    <h1>AAA Bİ SORUN OLUŞTU BAZI KÖTÜ YAZILIMLAR HEDİYENİ ÇALDI OYUNLARI OYNA SORULARI CEVAPLA VE HEDİYENE KAVUŞ</h1>
+    <button class="btn" onclick="startColorQuestion()">başla</button>
+  </div>
+
+  <!-- 4. SORU 1: AKLIMDAKİ RENGİ BİL -->
+  <div class="card hidden" id="screen-q1">
+    <h2>AKLIMDAKİ RENGİ BİL</h2>
+    <div class="color-grid" id="colorGrid"></div>
+    <div class="msg-box hidden" id="q1ResultBox"></div>
+    <button class="btn hidden" id="q1NextBtn" onclick="showScreen('screen-q2')">DEVAM ET</button>
+  </div>
+
+  <!-- 5. SORU 2: AŞAĞIDAKİLERDEN HANGİSİ EN BÜYÜK -->
+  <div class="card hidden" id="screen-q2">
+    <h2>AŞAĞIDAKİLERDEN HANGİSİ EN BÜYÜK</h2>
+    <div class="options-col">
+      <button class="btn" onclick="answerQ2()">PARİS KULESİ</button>
+      <button class="btn" onclick="answerQ2()">İKİZ KULELER</button>
+      <button class="btn" onclick="answerQ2()">KARINCA</button>
+    </div>
+    <div class="msg-box hidden" id="q2ResultBox"></div>
+    <button class="btn hidden" id="q2NextBtn" onclick="startGreenGame()">DÜĞME</button>
+  </div>
+
+  <!-- 6. OYUN: DİĞERLERİNDEN FARKLI OLANI BUL (15 YEŞİL KUTU) -->
+  <div class="card hidden" id="screen-green">
+    <h2>DİĞERLERİNDEN FARKLI OLANI BUL</h2>
+    <div class="green-grid" id="greenGrid"></div>
+    <div class="feedback" id="greenFeedback"></div>
+  </div>
+
+  <!-- 7. SORU 3: 2+2=? -->
+  <div class="card hidden" id="screen-q3">
+    <h2>2+2=?</h2>
+    <div class="options-col">
+      <button class="btn" onclick="answerQ3()">5</button>
+      <button class="btn" onclick="answerQ3()">5</button>
+      <button class="btn" onclick="answerQ3()">5</button>
+    </div>
+    <div class="msg-box hidden" id="q3ResultBox"></div>
+    <button class="btn hidden" id="q3NextBtn" onclick="startMazeGame()">devam et</button>
+  </div>
+
+  <!-- 8. LABİRENT OYUNU -->
+  <div class="card hidden" id="screen-maze">
+    <h2>LABİRENT</h2>
+    <div class="maze-wrap">
+      <canvas id="mazeCanvas" width="320" height="320"></canvas>
+    </div>
+    <div class="feedback" id="mazeFeedback">Çizgiyi çekerek çıkış yazan yere ulaş!</div>
+    <div class="msg-box hidden" id="mazeWinBox">BAŞARDIN</div>
+    <button class="btn hidden" id="mazeNextBtn" onclick="showScreen('screen-last-obstacle')">DEVAM ET</button>
+  </div>
+
+  <!-- 9. SON ENGEL DUYURU EKRANI -->
+  <div class="card hidden" id="screen-last-obstacle">
+    <h1>SON ENGEL KALDI YAPARSIN</h1>
+    <button class="btn btn-warn" onclick="startVirusGame()">BAŞLA</button>
+  </div>
+
+  <!-- 10. VİRÜS YAKALAMA OYUNU -->
+  <div class="card hidden" id="screen-virus">
+    <h2>YAKALA ÇABUK</h2>
+    <div class="virus-arena" id="virusArena">
+      <button id="virusBtn" type="button" onclick="catchVirus(event)">🦠</button>
+    </div>
+    <div class="msg-box hidden" id="virusCaughtBox">İŞTE BİTTİ! SIRA HEDİYEDE</div>
+    <button class="btn btn-green hidden" id="virusGoBtn" onclick="openCakeJokeScreen()">geç</button>
+  </div>
+
+  <!-- 11. PASTA + ŞAKA EKRANI -->
+  <div class="card hidden" id="screen-cake-joke">
+    <h2>VE İŞTE PASTAAA HADİ ONU YE</h2>
+    <div class="cake-stage">
+      <div class="cake-wrap">
+        <div class="cake-emoji">🎂</div>
+        <button class="eat-btn" type="button" onclick="triggerJoke()">YE!</button>
+      </div>
+    </div>
+    <div id="jokeArea" class="hidden">
+      <div class="msg-box">HAHAHA BEN SANA HATIRLARIM DEMİŞTİM BOK YE GÖT</div>
+      <button class="btn btn-soft" type="button" onclick="openFinalCakeScreen()">üğüğüğü</button>
+    </div>
+  </div>
+
+  <!-- 12. FİNAL PASTA VE KUTLAMA EKRANI -->
+  <div class="card hidden" id="screen-final-cake">
+    <div id="finalPromptArea">
+      <div class="msg-box">YA TİMAM 👉🏿👈🏿 KİYAMADİM HADİ YEEEĞĞ</div>
+      <div class="cake-stage">
+        <div class="cake-wrap">
+          <div class="cake-emoji">🎂</div>
+          <button class="eat-btn" type="button" onclick="eatFinalCake()">YE!</button>
+        </div>
+      </div>
+    </div>
+    <div id="finalCelebrationArea" class="hidden">
+      <h1>AFİYET OLSUN ARKADASIM İYİKİ DOĞDUN</h1>
+      <p style="font-size: 2rem; margin-top: 10px;">🎂🎉🎈🥳🎁✨</p>
+    </div>
+  </div>
+
+  <script>
+    const allScreens = [
+      "screen-welcome",
+      "screen-gift-prompt",
+      "screen-hacked",
+      "screen-q1",
+      "screen-q2",
+      "screen-green",
+      "screen-q3",
+      "screen-maze",
+      "screen-last-obstacle",
+      "screen-virus",
+      "screen-cake-joke",
+      "screen-final-cake"
+    ];
+
+    function showScreen(id) {
+      allScreens.forEach((sId) => {
+        document.getElementById(sId).classList.toggle("hidden", sId !== id);
+      });
+      if (id !== "screen-virus") {
+        stopVirusGame();
+      }
+      if (id !== "screen-final-cake") {
+        document.body.classList.remove("party-mode");
+      }
+    }
+
+    // 1. SORU: TAMAMEN RASTGELE RENKLER
+    const colorPool = [
+      { name: "KIRMIZI", bg: "#ff4d4d", fg: "#fff" },
+      { name: "MAVİ", bg: "#3b82f6", fg: "#fff" },
+      { name: "SARI", bg: "#facc15", fg: "#111" },
+      { name: "MOR", bg: "#a855f7", fg: "#fff" },
+      { name: "TURUNCU", bg: "#fb923c", fg: "#111" },
+      { name: "PEMBE", bg: "#f472b6", fg: "#111" },
+      { name: "YEŞİL", bg: "#22c55e", fg: "#fff" },
+      { name: "TURKUAZ", bg: "#06b6d4", fg: "#111" }
+    ];
+
+    function startColorQuestion() {
+      showScreen("screen-q1");
+      document.getElementById("q1ResultBox").classList.add("hidden");
+      document.getElementById("q1NextBtn").classList.add("hidden");
+
+      const grid = document.getElementById("colorGrid");
+      grid.innerHTML = "";
+
+      const shuffled = [...colorPool].sort(() => Math.random() - 0.5).slice(0, 4);
+      shuffled.forEach((c) => {
+        const btn = document.createElement("button");
+        btn.className = "color-btn";
+        btn.textContent = c.name;
+        btn.style.backgroundColor = c.bg;
+        btn.style.color = c.fg;
+        btn.onclick = () => {
+          const box = document.getElementById("q1ResultBox");
+          box.textContent = "EVEET DOĞRU BİLDİN SIRADAKİ SORU 3/1";
+          box.classList.remove("hidden");
+          document.getElementById("q1NextBtn").classList.remove("hidden");
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    // 2. SORU
+    function answerQ2() {
+      const box = document.getElementById("q2ResultBox");
+      box.textContent = "YANLIŞ BİLDİN CEZA VAKTİ";
+      box.classList.remove("hidden");
+      document.getElementById("q2NextBtn").classList.remove("hidden");
+    }
+
+    // 3. OYUN: 15 YEŞİL KUTU (1 KOYU YEŞİL, 14 AÇIK YEŞİL)
+    function startGreenGame() {
+      showScreen("screen-green");
+      const grid = document.getElementById("greenGrid");
+      const feedback = document.getElementById("greenFeedback");
+      grid.innerHTML = "";
+      feedback.textContent = "";
+
+      const darkIndex = Math.floor(Math.random() * 15);
+      const lightGreen = "#86efac";
+      const darkGreen = "#14532d";
+
+      for (let i = 0; i < 15; i++) {
+        const box = document.createElement("button");
+        box.className = "green-box";
+        box.style.backgroundColor = i === darkIndex ? darkGreen : lightGreen;
+        box.onclick = () => {
+          if (i === darkIndex) {
+            feedback.textContent = "AFERİN ŞİMDİ SON SORU";
+            setTimeout(() => {
+              showScreen("screen-q3");
+            }, 900);
+          } else {
+            feedback.textContent = "TEKRAR DENE";
+          }
+        };
+        grid.appendChild(box);
+      }
+    }
+
+    // 4. SORU: 2+2=?
+    function answerQ3() {
+      const box = document.getElementById("q3ResultBox");
+      box.textContent = "EVET BUDA DOĞRUYDU AMA ENGELLER BİTMEDİ!";
+      box.classList.remove("hidden");
+      document.getElementById("q3NextBtn").classList.remove("hidden");
+    }
+
+    // 5. LABİRENT OYUNU (GENİŞ KORİDORLAR)
+    const mazeCanvas = document.getElementById("mazeCanvas");
+    const mCtx = mazeCanvas.getContext("2d");
+    let mazeDrawing = false;
+    let mazeWon = false;
+    let userPath = [];
+
+    // 320x320 tuvalde geniş koridorlar (duvarlar kalın, yollar geniş)
+    const walls = [
+      // Dış çerçeve
+      { x: 0, y: 0, w: 320, h: 16 },
+      { x: 0, y: 304, w: 320, h: 16 },
+      { x: 0, y: 0, w: 16, h: 320 },
+      { x: 304, y: 0, w: 16, h: 320 },
+
+      // Geniş koridor duvarları
+      { x: 76, y: 16, w: 18, h: 165 },
+      { x: 158, y: 135, w: 18, h: 169 },
+      { x: 236, y: 16, w: 18, h: 165 }
+    ];
+
+    const startZone = { x: 22, y: 22, w: 48, h: 48 };
+    const exitZone = { x: 258, y: 248, w: 44, h: 48 };
+
+    function startMazeGame() {
+      showScreen("screen-maze");
+      resetMaze("Çizgiyi çekerek çıkış yazan yere ulaş!");
+    }
+
+    function resetMaze(msg) {
+      mazeDrawing = false;
+      mazeWon = false;
+      userPath = [];
+      document.getElementById("mazeWinBox").classList.add("hidden");
+      document.getElementById("mazeNextBtn").classList.add("hidden");
+      document.getElementById("mazeFeedback").textContent = msg;
+      drawMaze();
+    }
+
+    function drawMaze() {
+      mCtx.clearRect(0, 0, mazeCanvas.width, mazeCanvas.height);
+      mCtx.fillStyle = "#ffffff";
+      mCtx.fillRect(0, 0, mazeCanvas.width, mazeCanvas.height);
+
+      // Başlangıç alanı
+      mCtx.fillStyle = "#dbeafe";
+      mCtx.fillRect(startZone.x, startZone.y, startZone.w, startZone.h);
+      mCtx.fillStyle = "#1e3a8a";
+      mCtx.font = "bold 11px sans-serif";
+      mCtx.textAlign = "center";
+      mCtx.fillText("BAŞLA", startZone.x + startZone.w / 2, startZone.y + startZone.h / 2 + 4);
+
+      // Çıkış alanı
+      mCtx.fillStyle = "#dcfce7";
+      mCtx.fillRect(exitZone.x, exitZone.y, exitZone.w, exitZone.h);
+      mCtx.fillStyle = "#14532d";
+      mCtx.font = "bold 11px sans-serif";
+      mCtx.fillText("çıkış", exitZone.x + exitZone.w / 2, exitZone.y + exitZone.h / 2 + 4);
+
+      // Duvarlar
+      mCtx.fillStyle = "#1f2937";
+      walls.forEach((w) => {
+        mCtx.fillRect(w.x, w.y, w.w, w.h);
+      });
+
+      // Çizilen yol
+      if (userPath.length > 1) {
+        mCtx.strokeStyle = "#ec4899";
+        mCtx.lineWidth = 6;
+        mCtx.lineCap = "round";
+        mCtx.lineJoin = "round";
+        mCtx.beginPath();
+        mCtx.moveTo(userPath[0].x, userPath[0].y);
+        for (let i = 1; i < userPath.length; i++) {
+          mCtx.lineTo(userPath[i].x, userPath[i].y);
+        }
+        mCtx.stroke();
+      }
+    }
+
+    function getCanvasPos(e) {
+      const rect = mazeCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * mazeCanvas.width,
+        y: ((clientY - rect.top) / rect.height) * mazeCanvas.height
+      };
+    }
+
+    function hitWall(pt) {
+      const pad = 3;
+      return walls.some(
+        (w) =>
+          pt.x + pad > w.x &&
+          pt.x - pad < w.x + w.w &&
+          pt.y + pad > w.y &&
+          pt.y - pad < w.y + w.h
+      );
+    }
+
+    function inExit(pt) {
+      return (
+        pt.x >= exitZone.x &&
+        pt.x <= exitZone.x + exitZone.w &&
+        pt.y >= exitZone.y &&
+        pt.y <= exitZone.y + exitZone.h
+      );
+    }
+
+    function onMazeDown(e) {
+      if (mazeWon) return;
+      e.preventDefault();
+      const pos = getCanvasPos(e);
+      if (hitWall(pos)) {
+        resetMaze("Duvara değdin! Baştan başla.");
+        return;
+      }
+      mazeDrawing = true;
+      userPath = [pos];
+      drawMaze();
+    }
+
+    function onMazeMove(e) {
+      if (!mazeDrawing || mazeWon) return;
+      e.preventDefault();
+      const pos = getCanvasPos(e);
+      if (hitWall(pos)) {
+        resetMaze("Duvara değdin! Baştan başla.");
+        return;
+      }
+      userPath.push(pos);
+      drawMaze();
+
+      if (inExit(pos)) {
+        mazeDrawing = false;
+        mazeWon = true;
+        document.getElementById("mazeFeedback").textContent = "";
+        document.getElementById("mazeWinBox").classList.remove("hidden");
+        document.getElementById("mazeNextBtn").classList.remove("hidden");
+      }
+    }
+
+    function onMazeUp() {
+      if (!mazeWon) {
+        mazeDrawing = false;
+      }
+    }
+
+    mazeCanvas.addEventListener("mousedown", onMazeDown);
+    mazeCanvas.addEventListener("mousemove", onMazeMove);
+    window.addEventListener("mouseup", onMazeUp);
+
+    mazeCanvas.addEventListener("touchstart", onMazeDown, { passive: false });
+    mazeCanvas.addEventListener("touchmove", onMazeMove, { passive: false });
+    window.addEventListener("touchend", onMazeUp);
+
+    // 6. VİRÜS YAKALAMA OYUNU
+    let virusTimer = null;
+    let virusCaught = false;
+
+    function moveVirus() {
+      if (virusCaught) return;
+      const arena = document.getElementById("virusArena");
+      const btn = document.getElementById("virusBtn");
+      const maxX = Math.max(0, arena.clientWidth - btn.offsetWidth);
+      const maxY = Math.max(0, arena.clientHeight - btn.offsetHeight);
+      const randX = Math.floor(Math.random() * (maxX + 1));
+      const randY = Math.floor(Math.random() * (maxY + 1));
+      btn.style.left = randX + "px";
+      btn.style.top = randY + "px";
+    }
+
+    function startVirusGame() {
+      virusCaught = false;
+      showScreen("screen-virus");
+      document.body.classList.add("danger-mode");
+      document.getElementById("virusCaughtBox").classList.add("hidden");
+      document.getElementById("virusGoBtn").classList.add("hidden");
+      const btn = document.getElementById("virusBtn");
+      btn.style.display = "flex";
+      moveVirus();
+      clearInterval(virusTimer);
+      virusTimer = setInterval(moveVirus, 650);
+    }
+
+    function stopVirusGame() {
+      clearInterval(virusTimer);
+      virusTimer = null;
+      document.body.classList.remove("danger-mode");
+    }
+
+    function catchVirus(e) {
+      e.stopPropagation();
+      if (virusCaught) return;
+      virusCaught = true;
+      clearInterval(virusTimer);
+      document.body.classList.remove("danger-mode");
+      document.getElementById("virusBtn").style.display = "none";
+      document.getElementById("virusCaughtBox").classList.remove("hidden");
+      document.getElementById("virusGoBtn").classList.remove("hidden");
+    }
+
+    // 7. PASTA + ŞAKA + FİNAL KUTLAMA
+    function openCakeJokeScreen() {
+      document.getElementById("jokeArea").classList.add("hidden");
+      showScreen("screen-cake-joke");
+    }
+
+    function triggerJoke() {
+      document.getElementById("jokeArea").classList.remove("hidden");
+    }
+
+    function openFinalCakeScreen() {
+      document.getElementById("finalPromptArea").classList.remove("hidden");
+      document.getElementById("finalCelebrationArea").classList.add("hidden");
+      showScreen("screen-final-cake");
+    }
+
+    function spawnPartyDecorations() {
+      const layer = document.getElementById("decoLayer");
+      layer.innerHTML = "";
+      const symbols = ["🌸", "🌺", "🌼", "⭐", "🌟", "✨", "🎉", "🎈", "💖", "🦋"];
+      for (let i = 0; i < 36; i++) {
+        const span = document.createElement("span");
+        span.className = "deco-item";
+        span.textContent = symbols[i % symbols.length];
+        span.style.left = Math.random() * 100 + "%";
+        span.style.fontSize = (1.3 + Math.random() * 1.4) + "rem";
+        span.style.animationDuration = (4 + Math.random() * 5) + "s";
+        span.style.animationDelay = (-Math.random() * 6) + "s";
+        layer.appendChild(span);
+      }
+    }
+
+    function eatFinalCake() {
+      document.getElementById("finalPromptArea").classList.add("hidden");
+      document.getElementById("finalCelebrationArea").classList.remove("hidden");
+      document.body.classList.add("party-mode");
+      spawnPartyDecorations();
+    }
+  </script>
+</body>
+</html>
